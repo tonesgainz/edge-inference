@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Merge multiple YOLO-format source datasets into datasets/combined/.
 
-Sources are read from datasets/raw/ (Roboflow, Kaggle, custom).
+Sources are read from datasets/raw/ (Kaggle, custom).
 Class names are remapped to IntelFactor canonical taxonomy via taxonomy.py.
 Images + labels are copied into train/val/test splits with configurable ratios.
 A data.yaml is written at the end.
@@ -9,7 +9,7 @@ A data.yaml is written at the end.
 Usage:
     python scripts/merge_datasets.py
     python scripts/merge_datasets.py --config config/dataset_config.yaml --dry-run
-    python scripts/merge_datasets.py --source datasets/raw/roboflow/metal-defect-detection
+    python scripts/merge_datasets.py --source datasets/raw/custom/metal-defect-detection
 """
 from __future__ import annotations
 
@@ -85,7 +85,7 @@ def find_sources(raw_dir: Path, extra_sources: list[Path]) -> list[Path]:
     sources: list[Path] = []
 
     # Auto-discover under raw/
-    for subdir in ["roboflow", "kaggle", "custom"]:
+    for subdir in ["kaggle", "custom"]:
         parent = raw_dir / subdir
         if not parent.exists():
             continue
@@ -112,10 +112,10 @@ def collect_samples(source_dir: Path) -> dict[str, list[tuple[Path, Path]]]:
     """Return {split: [(image_path, label_path), ...]} for a source dataset."""
     samples: dict[str, list[tuple[Path, Path]]] = {s: [] for s in SPLITS}
 
-    # Some Roboflow exports use 'valid' instead of 'val'
+    # Some dataset exports use 'valid' instead of 'val'
     split_aliases = {"val": ["val", "valid"]}
 
-    # Some Roboflow exports have a flat structure, others have train/val/test
+    # Some exports have a flat structure, others have train/val/test
     for split in SPLITS:
         candidates = split_aliases.get(split, [split])
         split_dir = None
@@ -263,7 +263,7 @@ def main() -> None:
 
     sources = find_sources(RAW_DIR, extra_sources)
     if not sources:
-        log.error("No sources to merge. Run download_datasets.py first.")
+        log.error("No sources to merge. Place datasets under datasets/raw/kaggle or datasets/raw/custom first.")
         sys.exit(1)
 
     if args.dry_run:

@@ -4,37 +4,6 @@
 # Unmapped source classes are skipped during merge.
 
 # ---------------------------------------------------------------------------
-# Roboflow datasets
-# Each project may specify its own workspace; falls back to the default below.
-# ---------------------------------------------------------------------------
-roboflow:
-  workspace: intelfactor   # default workspace (used when project has no workspace key)
-
-  projects:
-    - name: neu_det
-      workspace: metal-defect              # public universe dataset
-      project: neu-surface-defect
-      version: 1
-      format: yolov8
-      class_map:
-        crazing:        surface_crack
-        inclusion:      inclusion
-        patches:        surface_discolor
-        pittedsurface:  surface_dent
-        rolled-in_scale: surface_discolor
-        scratches:      blade_scratch
-
-# ---------------------------------------------------------------------------
-# Hard negatives: kitchen knife images (whole-knife, no defect labels → background)
-# Downloaded separately as hard negatives source
-# ---------------------------------------------------------------------------
-hard_negative_sources:
-  - workspace: intelfactor
-    project: kitchen-knife-ylszj
-    version: 1
-    format: yolov8
-
-# ---------------------------------------------------------------------------
 # Kaggle datasets (manual download)
 # Place downloaded ZIPs in datasets/raw/kaggle/ then run merge_datasets.py
 # ---------------------------------------------------------------------------
@@ -48,7 +17,16 @@ kaggle:
 # and a data.yaml with class names.
 # ---------------------------------------------------------------------------
 manual:
-  sources: []
+  sources:
+    - name: neu_det
+      path: datasets/raw/custom/neu-surface-defect   # NEU surface defect set, downloaded by hand
+      class_map:
+        crazing:        surface_crack
+        inclusion:      inclusion
+        patches:        surface_discolor
+        pittedsurface:  surface_dent
+        rolled-in_scale: surface_discolor
+        scratches:      blade_scratch
 
 # ---------------------------------------------------------------------------
 # Hard negatives

@@ -335,27 +335,6 @@ class StationRuntime:
             model_name = getattr(self.vision.model_spec, "model_name", "")
             if model_name:
                 stats["vision_model_name"] = model_name
-
-            if type(self.vision).__name__ == "RoboflowHostedVisionProvider":
-                workspace = getattr(self.vision, "workspace", "")
-                workflow_id = getattr(self.vision, "workflow_id", "")
-                project = getattr(self.vision, "project", "")
-                version = getattr(self.vision, "version", "")
-                experimental = bool(getattr(self.vision, "experimental_mode", False))
-                verdict_policy = str(getattr(self.vision, "verdict_policy", "default"))
-                if workflow_id:
-                    parts = [p for p in (workspace, workflow_id) if p]
-                else:
-                    parts = [p for p in (workspace, project) if p]
-                detail = "/".join(parts)
-                if version and not workflow_id:
-                    detail = f"{detail} v{version}" if detail else f"v{version}"
-                stats["vision_provider_label"] = "Roboflow Hosted (Experimental)" if experimental else "Roboflow Hosted"
-                if detail:
-                    stats["vision_provider_detail"] = detail
-                stats["vision_provider_experimental"] = experimental
-                stats["vision_provider_policy"] = verdict_policy
-            elif model_name:
                 stats["vision_provider_label"] = model_name
         if self.pipeline:
             stats["pipeline"] = self.pipeline.get_stats()

@@ -12,7 +12,7 @@ Checks:
 Usage:
     python scripts/analyze_dataset.py
     python scripts/analyze_dataset.py --data datasets/combined/data.yaml
-    python scripts/analyze_dataset.py --data datasets/raw/roboflow/metal-defect-detection --verbose
+    python scripts/analyze_dataset.py --data datasets/raw/custom/metal-defect-detection --verbose
 """
 from __future__ import annotations
 

@@ -30,7 +30,7 @@ log = logging.getLogger(__name__)
 # Paths
 # ---------------------------------------------------------------------------
 REPO_ROOT = Path(__file__).resolve().parents[2]
-DATASET_DIR = REPO_ROOT / "training/datasets/raw/roboflow/neu-surface-defect"
+DATASET_DIR = REPO_ROOT / "training/datasets/raw/custom/neu-surface-defect"
 OUTPUT_DIR = REPO_ROOT / "training/analysis"
 RESULTS_FILE = OUTPUT_DIR / "gpt4o_vision_results.jsonl"
 REPORT_FILE = OUTPUT_DIR / "agreement_report.json"

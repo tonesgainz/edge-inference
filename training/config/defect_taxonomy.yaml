@@ -34,7 +34,7 @@ classes:
       zh: "刀片划痕"
     sources:
       neu-det: Scratches
-      roboflow-gscr: gScratch
+      gscr: gScratch
 
   - id: 1
     name: grinding_mark
