@@ -18,7 +18,7 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
 # Copy project
 COPY . .
 
-# Install with Jetson extras (flask, opencv, llama-cpp, inference-sdk)
+# Install with Jetson extras (flask, opencv, llama-cpp)
 RUN pip install --no-cache-dir ".[jetson]"
 
 # Create runtime directories

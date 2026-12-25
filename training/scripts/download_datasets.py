@@ -1,16 +1,17 @@
 #!/usr/bin/env python3
-"""Download training datasets from Roboflow (and optionally Kaggle).
+"""Prepare raw dataset folders and check manually downloaded datasets.
+
+Nothing is downloaded automatically. Place Kaggle ZIPs in datasets/raw/kaggle/
+and YOLO-format datasets in datasets/raw/custom/<name>/.
 
 Usage:
-    python scripts/download_datasets.py --roboflow-key rf_xxxxx
-    python scripts/download_datasets.py --roboflow-key rf_xxxxx --skip-kaggle
-    python scripts/download_datasets.py --config config/dataset_config.yaml --roboflow-key rf_xxxxx
+    python scripts/download_datasets.py
+    python scripts/download_datasets.py --config config/dataset_config.yaml
 """
 from __future__ import annotations
 
 import argparse
 import logging
-import os
 import sys
 from pathlib import Path
 
@@ -23,51 +24,6 @@ from utils.yaml_io import load_yaml
 log = logging.getLogger(__name__)
 
 RAW_DIR = DATASETS_DIR / "raw"
-
-
-def download_roboflow(cfg: dict, api_key: str) -> None:
-    """Download all Roboflow projects listed in dataset_config.yaml."""
-    try:
-        from roboflow import Roboflow
-    except ImportError:
-        log.error("roboflow package not installed. Run: pip install roboflow")
-        sys.exit(1)
-
-    rf_cfg = cfg.get("roboflow", {})
-    default_workspace = rf_cfg.get("workspace")
-    projects = rf_cfg.get("projects", [])
-
-    if not default_workspace:
-        log.warning("No roboflow.workspace set in dataset_config.yaml — skipping Roboflow download.")
-        return
-    if not projects:
-        log.warning("No roboflow.projects listed — skipping Roboflow download.")
-        return
-
-    rf = Roboflow(api_key=api_key)
-
-    # Also download hard negative sources (treated as background, not defects)
-    hard_neg_sources = cfg.get("hard_negative_sources", [])
-    all_entries = [(p, "roboflow") for p in projects] + [(p, "negatives") for p in hard_neg_sources]
-
-    for proj_entry, dest_subdir in all_entries:
-        project_slug = proj_entry["project"]
-        version_num = proj_entry.get("version", 1)
-        fmt = proj_entry.get("format", "yolov8")
-        workspace_slug = proj_entry.get("workspace", default_workspace)
-
-        out_dir = RAW_DIR / dest_subdir / project_slug
-        ensure_dirs(out_dir)
-
-        log.info("Downloading %s/%s v%s (%s) → %s", workspace_slug, project_slug, version_num, fmt, out_dir)
-        try:
-            workspace = rf.workspace(workspace_slug)
-            project = workspace.project(project_slug)
-            version = project.version(version_num)
-            version.download(fmt, location=str(out_dir), overwrite=False)
-            log.info("  Done: %s", out_dir)
-        except Exception as exc:  # noqa: BLE001
-            log.error("  Failed to download %s/%s: %s", workspace_slug, project_slug, exc)
 
 
 def check_kaggle_datasets(cfg: dict) -> None:
@@ -95,21 +51,11 @@ def check_kaggle_datasets(cfg: dict) -> None:
 
 
 def parse_args() -> argparse.Namespace:
-    p = argparse.ArgumentParser(description="Download IntelFactor training datasets")
+    p = argparse.ArgumentParser(description="Check manually downloaded IntelFactor training datasets")
     p.add_argument(
         "--config",
         default=str(CONFIG_DIR / "dataset_config.yaml"),
         help="Path to dataset_config.yaml",
-    )
-    p.add_argument(
-        "--roboflow-key",
-        default=os.environ.get("ROBOFLOW_API_KEY", ""),
-        help="Roboflow API key (or set ROBOFLOW_API_KEY env var)",
-    )
-    p.add_argument(
-        "--skip-roboflow",
-        action="store_true",
-        help="Skip Roboflow download step",
     )
     p.add_argument(
         "--skip-kaggle",
@@ -128,16 +74,7 @@ def main() -> None:
     )
 
     cfg = load_yaml(args.config)
-    ensure_dirs(RAW_DIR / "roboflow", RAW_DIR / "kaggle", RAW_DIR / "custom")
-
-    if not args.skip_roboflow:
-        if not args.roboflow_key:
-            log.error(
-                "No Roboflow API key provided. Use --roboflow-key or set ROBOFLOW_API_KEY."
-            )
-            # TODO: add your Roboflow API key
-            sys.exit(1)
-        download_roboflow(cfg, args.roboflow_key)
+    ensure_dirs(RAW_DIR / "kaggle", RAW_DIR / "custom")
 
     if not args.skip_kaggle:
         check_kaggle_datasets(cfg)
